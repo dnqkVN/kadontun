@@ -1,0 +1,21 @@
+{
+  "accounts": [
+    {"id": "acc1", "enabled": true},
+    {"id": "acc2", "enabled": true},
+    {"id": "acc3", "enabled": true}
+  ],
+  "allowed": {
+    "follow": true,
+    "like": true,
+    "comment": false
+  },
+  "max_concurrent": 3,
+  "settings": {
+    "min_delay_sec": 2,
+    "max_delay_sec": 6,
+    "break_every_tasks": 12,
+    "break_min_sec": 60,
+    "break_max_sec": 180,
+    "max_runtime_minutes": 300
+  }
+}
