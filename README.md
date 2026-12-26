@@ -215,3 +215,26 @@ IP nhà, nên lúc đăng nhập trên `login.py` hãy để không bị checkpo
 xác minh luôn trong cửa sổ đó rồi mới bấm Enter.
 
 **Không bao giờ** commit `sessions/*.json` vào repo Public — ai cũng chiếm được acc.
+
+---
+
+## Lỗi login trên GitHub Actions (v1.2 — đã sửa)
+
+Hai lỗi hay gặp khi chạy workflow **Login (tao session)**:
+
+**1. PR.SOCIAL đứng ở trang đăng nhập** — script cũ tick ô Cloudflare kiểu đoán rồi bấm
+"Đăng nhập" luôn dù máy chủ chưa nhận được token. Bản v1.2:
+- Bấm "Đăng nhập" một lần rồi để trang **tự gửi form** khi Cloudflare xong.
+- Dùng Google Chrome thật (runner có sẵn) + xvfb, không đổi User-Agent (lệch nền tảng dễ bị bắt).
+- Tự bấm "Thử lại" khi Cloudflare fail, chờ tối đa 150 giây.
+- In log `[PR·net] ...` — xem dòng cuối để biết lỗi thật:
+  - `CHECK_NEEDED` = Cloudflare chưa qua → chạy lại (đôi khi vài lần mới qua).
+  - `401 / 400` = **sai email hoặc mật khẩu PR.SOCIAL**.
+  - `requires_2fa` = tài khoản bật 2FA → chạy lại workflow và điền ô **`pr_code`** (mã 6 số trong Telegram / app PR.SOCIAL).
+
+**2. Instagram báo `ERR_HTTP_RESPONSE_CODE_FAILURE`** — GitHub IP datacenter thường bị HTTP 429
+ở `/accounts/login/`. Bản v1.2 **không vào URL đó nữa**: mở trang chủ `https://www.instagram.com/`
+(200 OK, form đăng nhập nằm sẵn ở đó) rồi đăng nhập từ đó.
+- Nếu vẫn `HTTP 429` → IP đang bị chặn tạm, chạy lại sau ít phút / vài tiếng.
+- Nếu báo "Bạn đã nhập sai thông tin đăng nhập" → sai username/mật khẩu IG.
+- IG hỏi mã xác minh → chạy lại workflow, điền ô `ig_code`.
