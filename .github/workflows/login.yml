@@ -19,6 +19,11 @@ on:
         description: "Mat khau PR.SOCIAL"
         required: true
         type: string
+      pr_code:
+        description: "Ma 2FA PR.SOCIAL (bo trong neu khong co)"
+        required: false
+        default: ""
+        type: string
       ig_user:
         description: "Username Instagram"
         required: true
@@ -64,6 +69,7 @@ jobs:
           ACC: ${{ github.event.inputs.acc }}
           PR_USER: ${{ github.event.inputs.pr_user }}
           PR_PASS: ${{ github.event.inputs.pr_pass }}
+          PR_CODE: ${{ github.event.inputs.pr_code }}
           IG_USER: ${{ github.event.inputs.ig_user }}
           IG_PASS: ${{ github.event.inputs.ig_pass }}
           IG_CODE: ${{ github.event.inputs.ig_code }}
