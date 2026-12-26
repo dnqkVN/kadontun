@@ -1,0 +1,87 @@
+name: Login (tao session)
+
+on:
+  workflow_dispatch:
+    inputs:
+      acc:
+        description: "Tai khoan"
+        type: choice
+        default: acc1
+        options:
+          - acc1
+          - acc2
+          - acc3
+      pr_user:
+        description: "Email / tai khoan PR.SOCIAL"
+        required: true
+        type: string
+      pr_pass:
+        description: "Mat khau PR.SOCIAL"
+        required: true
+        type: string
+      ig_user:
+        description: "Username Instagram"
+        required: true
+        type: string
+      ig_pass:
+        description: "Mat khau Instagram"
+        required: true
+        type: string
+      ig_code:
+        description: "Ma 2FA / ma xac minh Instagram (bo trong neu khong co)"
+        required: false
+        default: ""
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pr-ig-login
+  cancel-in-progress: false
+
+jobs:
+  login:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: |
+          pip install -r requirements.txt
+          python -m playwright install --with-deps chromium
+
+      - name: Login headless
+        env:
+          ACC: ${{ github.event.inputs.acc }}
+          PR_USER: ${{ github.event.inputs.pr_user }}
+          PR_PASS: ${{ github.event.inputs.pr_pass }}
+          IG_USER: ${{ github.event.inputs.ig_user }}
+          IG_PASS: ${{ github.event.inputs.ig_pass }}
+          IG_CODE: ${{ github.event.inputs.ig_code }}
+          TZ: Asia/Ho_Chi_Minh
+        run: |
+          if command -v xvfb-run >/dev/null 2>&1; then
+            xvfb-run -a python login_headless.py
+          else
+            python login_headless.py
+          fi
+
+      - name: Upload debug + session
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: session-${{ github.event.inputs.acc }}
+          path: |
+            debug/
+            sessions/session_*.txt
+          if-no-files-found: ignore
+          retention-days: 3

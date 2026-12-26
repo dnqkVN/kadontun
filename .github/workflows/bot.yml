@@ -1,0 +1,60 @@
+name: PR-IG Bot
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "*/15 * * * *"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pr-ig-bot
+  cancel-in-progress: false
+
+jobs:
+  bot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: |
+          pip install -r requirements.txt
+          python -m playwright install --with-deps chromium
+
+      - name: Restore sessions
+        uses: actions/cache/restore@v4
+        with:
+          path: sessions
+          key: prs-sessions-${{ github.run_id }}
+          restore-keys: |
+            prs-sessions-
+
+      - name: Run bot
+        env:
+          BOT_TOKEN: ${{ secrets.BOT_TOKEN }}
+          ADMIN_ID: ${{ secrets.ADMIN_ID }}
+          SESSION_ACC1_PR: ${{ secrets.SESSION_ACC1_PR }}
+          SESSION_ACC1_IG: ${{ secrets.SESSION_ACC1_IG }}
+          SESSION_ACC2_PR: ${{ secrets.SESSION_ACC2_PR }}
+          SESSION_ACC2_IG: ${{ secrets.SESSION_ACC2_IG }}
+          SESSION_ACC3_PR: ${{ secrets.SESSION_ACC3_PR }}
+          SESSION_ACC3_IG: ${{ secrets.SESSION_ACC3_IG }}
+          TZ: Asia/Ho_Chi_Minh
+        run: python bot.py
+
+      - name: Save sessions
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: sessions
+          key: prs-sessions-${{ github.run_id }}-${{ github.run_attempt }}
